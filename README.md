@@ -10,7 +10,7 @@ It reports local listening services and classifies them as either:
 ## Current status
 
 - Implemented: Swift CLI + shared detector core.
-- Planned next: macOS menu bar app (using the same core model).
+- Implemented: SwiftPM macOS menu bar app shell using the same core model.
 - Scope (v1): read-only detector, no start/stop/restart controls.
 
 ## Detection behavior
@@ -34,6 +34,23 @@ swift run runtime-radar --json
 ```
 
 Unknown arguments fail with usage output.
+
+## Menu bar app
+
+Build and launch the bundled macOS app:
+
+```bash
+./script/build_and_run.sh
+```
+
+Verify that the app launches:
+
+```bash
+./script/build_and_run.sh --verify
+```
+
+The script stages a local app bundle at `dist/Runtime Radar.app`. The bundle is
+ignored by git.
 
 ## Status meanings
 
