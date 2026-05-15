@@ -203,35 +203,45 @@ struct ServiceRowView: View {
             }
             .padding(.top, 6)
         } label: {
-            HStack(spacing: 8) {
-                Circle()
-                    .fill(service.status == .live ? Color.green : Color.orange)
-                    .frame(width: 8, height: 8)
+            VStack(alignment: .leading, spacing: 5) {
+                HStack(spacing: 7) {
+                    Circle()
+                        .fill(statusColor)
+                        .frame(width: 7, height: 7)
 
-                VStack(alignment: .leading, spacing: 2) {
                     Text(service.name)
-                        .font(.body)
+                        .font(.body.weight(.semibold))
                         .lineLimit(1)
 
-                    HStack(spacing: 7) {
-                        Text("\(service.host):\(service.port)")
-                            .font(.caption.monospaced())
-                            .foregroundStyle(.secondary)
-                            .lineLimit(1)
+                    Spacer(minLength: 8)
 
-                        Text(service.status.rawValue)
-                            .font(.caption)
-                            .fontWeight(.medium)
-                            .foregroundStyle(service.status == .live ? .green : .orange)
-                    }
+                    Text(service.status.rawValue)
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(statusColor)
                 }
 
-                Spacer()
+                HStack(spacing: 6) {
+                    Text("\(service.host):\(service.port)")
+                        .font(.caption.monospaced())
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+
+                    Spacer(minLength: 8)
+
+                    Text(service.kind.rawValue)
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                }
             }
         }
-        .padding(8)
-        .background(Color(nsColor: .controlBackgroundColor))
-        .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+        .padding(.vertical, 7)
+        .padding(.horizontal, 8)
+        .background(Color(nsColor: .controlBackgroundColor).opacity(0.55))
+        .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+    }
+
+    private var statusColor: Color {
+        service.status == .live ? .green : .orange
     }
 
     private func detailLine(_ label: String, _ value: String) -> some View {
