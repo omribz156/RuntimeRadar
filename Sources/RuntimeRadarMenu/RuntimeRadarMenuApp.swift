@@ -9,7 +9,7 @@ struct RuntimeRadarMenuApp: App {
     var body: some Scene {
         MenuBarExtra {
             RuntimeRadarMenuView(model: model)
-                .frame(width: 380)
+                .frame(width: 310)
                 .task {
                     await model.refresh()
                 }
@@ -77,7 +77,7 @@ struct RuntimeRadarMenuView: View {
     @ObservedObject var model: RuntimeRadarMenuModel
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 10) {
             header
 
             if let errorMessage = model.errorMessage {
@@ -103,7 +103,7 @@ struct RuntimeRadarMenuView: View {
                 serviceList
             }
         }
-        .padding(14)
+        .padding(12)
     }
 
     private var header: some View {
@@ -141,7 +141,7 @@ struct RuntimeRadarMenuView: View {
                 }
             }
         }
-        .frame(maxHeight: 460)
+        .frame(maxHeight: 620)
     }
 }
 
@@ -150,7 +150,7 @@ struct ServiceGroupView: View {
     let services: [Service]
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 7) {
+        VStack(alignment: .leading, spacing: 6) {
             HStack {
                 Text(project)
                     .font(.caption)
@@ -165,7 +165,7 @@ struct ServiceGroupView: View {
                     .foregroundStyle(.secondary)
             }
 
-            VStack(spacing: 6) {
+            VStack(spacing: 5) {
                 ForEach(services) { service in
                     ServiceRowView(service: service)
                 }
@@ -213,21 +213,23 @@ struct ServiceRowView: View {
                         .font(.body)
                         .lineLimit(1)
 
-                    Text("\(service.host):\(service.port)")
-                        .font(.caption.monospaced())
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
+                    HStack(spacing: 7) {
+                        Text("\(service.host):\(service.port)")
+                            .font(.caption.monospaced())
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+
+                        Text(service.status.rawValue)
+                            .font(.caption)
+                            .fontWeight(.medium)
+                            .foregroundStyle(service.status == .live ? .green : .orange)
+                    }
                 }
 
                 Spacer()
-
-                Text(service.status.rawValue)
-                    .font(.caption)
-                    .fontWeight(.medium)
-                    .foregroundStyle(service.status == .live ? .green : .orange)
             }
         }
-        .padding(9)
+        .padding(8)
         .background(Color(nsColor: .controlBackgroundColor))
         .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
     }
