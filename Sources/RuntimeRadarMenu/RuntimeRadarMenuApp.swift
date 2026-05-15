@@ -26,10 +26,10 @@ final class RuntimeRadarMenuModel: ObservableObject {
     @Published private(set) var isRefreshing = false
     @Published private(set) var errorMessage: String?
 
-    private let detector: RuntimeDetector
+    private let makeDetector: () -> RuntimeDetector
 
-    init(detector: RuntimeDetector = RuntimeDetector()) {
-        self.detector = detector
+    init(makeDetector: @escaping () -> RuntimeDetector = { RuntimeDetector(labels: .loadDefault()) }) {
+        self.makeDetector = makeDetector
     }
 
     var liveCount: Int {
@@ -64,11 +64,34 @@ final class RuntimeRadarMenuModel: ObservableObject {
         defer { isRefreshing = false }
 
         do {
-            services = try await detector.detect()
+            services = try await makeDetector().detect()
         } catch is CancellationError {
             errorMessage = "Refresh cancelled."
         } catch {
             errorMessage = String(describing: error)
+        }
+    }
+
+    func saveLabel(for service: Service, project: String, name: String) async {
+        let trimmedProject = project.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedName.isEmpty else {
+            errorMessage = "Name cannot be empty."
+            return
+        }
+
+        do {
+            let label = ServiceLabel(
+                project: trimmedProject.isEmpty ? nil : trimmedProject,
+                name: trimmedName,
+                kind: service.kind
+            )
+            try LabelStore.loadDefault()
+                .setting(label, for: service.host, port: service.port)
+                .saveDefault()
+            await refresh()
+        } catch {
+            errorMessage = "Could not save label: \(error)"
         }
     }
 }
@@ -137,7 +160,9 @@ struct RuntimeRadarMenuView: View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 12) {
                 ForEach(model.groupedServices, id: \.project) { group in
-                    ServiceGroupView(project: group.project, services: group.services)
+                    ServiceGroupView(project: group.project, services: group.services) { service, project, name in
+                        await model.saveLabel(for: service, project: project, name: name)
+                    }
                 }
             }
         }
@@ -148,6 +173,7 @@ struct RuntimeRadarMenuView: View {
 struct ServiceGroupView: View {
     let project: String
     let services: [Service]
+    let saveLabel: (Service, String, String) async -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -167,7 +193,9 @@ struct ServiceGroupView: View {
 
             VStack(spacing: 5) {
                 ForEach(services) { service in
-                    ServiceRowView(service: service)
+                    ServiceRowView(service: service) { project, name in
+                        await saveLabel(service, project, name)
+                    }
                 }
             }
         }
@@ -176,10 +204,22 @@ struct ServiceGroupView: View {
 
 struct ServiceRowView: View {
     let service: Service
+    let saveLabel: (String, String) async -> Void
+
+    @State private var projectText: String
+    @State private var nameText: String
+
+    init(service: Service, saveLabel: @escaping (String, String) async -> Void) {
+        self.service = service
+        self.saveLabel = saveLabel
+        _projectText = State(initialValue: service.project ?? "")
+        _nameText = State(initialValue: service.name)
+    }
 
     var body: some View {
         DisclosureGroup {
             VStack(alignment: .leading, spacing: 8) {
+                labelEditor
                 detailLine("Process", service.processName ?? "Unknown")
                 detailLine("PID", service.pid.map(String.init) ?? "Unknown")
                 detailLine("Source", service.source.map(\.rawValue).joined(separator: ", "))
@@ -242,6 +282,35 @@ struct ServiceRowView: View {
 
     private var statusColor: Color {
         service.status == .live ? .green : .orange
+    }
+
+    private var labelEditor: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text("Label")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.secondary)
+
+            TextField("Name", text: $nameText)
+                .textFieldStyle(.roundedBorder)
+                .controlSize(.small)
+
+            TextField("Project", text: $projectText)
+                .textFieldStyle(.roundedBorder)
+                .controlSize(.small)
+
+            HStack {
+                Button("Save Label") {
+                    Task {
+                        await saveLabel(projectText, nameText)
+                    }
+                }
+                .buttonStyle(.borderedProminent)
+                .controlSize(.small)
+                .disabled(nameText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+
+                Spacer()
+            }
+        }
     }
 
     private func detailLine(_ label: String, _ value: String) -> some View {

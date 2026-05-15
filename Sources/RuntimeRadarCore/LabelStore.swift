@@ -13,7 +13,7 @@ public struct ServiceLabel: Codable, Equatable, Sendable {
 }
 
 public struct LabelStore: Sendable {
-    private let labels: [String: ServiceLabel]
+    public let labels: [String: ServiceLabel]
     private static let fallbackHosts: Set<String> = [
         "localhost",
         "127.0.0.1",
@@ -28,10 +28,20 @@ public struct LabelStore: Sendable {
     }
 
     public static func loadDefault(fileManager: FileManager = .default) -> LabelStore {
-        guard let support = fileManager.urls(for: .applicationSupportDirectory, in: .userDomainMask).first else {
+        guard let url = defaultURL(fileManager: fileManager) else {
             return LabelStore()
         }
-        let url = support.appendingPathComponent("Runtime Radar/labels.json")
+        return load(from: url)
+    }
+
+    public static func defaultURL(fileManager: FileManager = .default) -> URL? {
+        guard let support = fileManager.urls(for: .applicationSupportDirectory, in: .userDomainMask).first else {
+            return nil
+        }
+        return support.appendingPathComponent("Runtime Radar/labels.json")
+    }
+
+    public static func load(from url: URL) -> LabelStore {
         guard let data = try? Data(contentsOf: url),
               let labels = try? JSONDecoder().decode([String: ServiceLabel].self, from: data) else {
             return LabelStore()
@@ -42,5 +52,34 @@ public struct LabelStore: Sendable {
     public func label(for host: String, port: Int) -> ServiceLabel? {
         labels["\(host):\(port)"]
         ?? (Self.fallbackHosts.contains(host) ? labels["localhost:\(port)"] : nil)
+    }
+
+    public func setting(_ label: ServiceLabel, for host: String, port: Int) -> LabelStore {
+        var next = labels
+        next["\(Self.storageHost(for: host)):\(port)"] = label
+        return LabelStore(labels: next)
+    }
+
+    public func saveDefault(fileManager: FileManager = .default) throws {
+        guard let url = Self.defaultURL(fileManager: fileManager) else {
+            return
+        }
+        try save(to: url, fileManager: fileManager)
+    }
+
+    public func save(to url: URL, fileManager: FileManager = .default) throws {
+        try fileManager.createDirectory(
+            at: url.deletingLastPathComponent(),
+            withIntermediateDirectories: true
+        )
+
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+        let data = try encoder.encode(labels)
+        try data.write(to: url, options: [.atomic])
+    }
+
+    private static func storageHost(for host: String) -> String {
+        fallbackHosts.contains(host) ? "localhost" : host
     }
 }

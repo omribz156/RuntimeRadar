@@ -52,6 +52,10 @@ Verify that the app launches:
 The script stages a local app bundle at `dist/Runtime Radar.app`. The bundle is
 ignored by git.
 
+Expand a service row to edit its display name and project. Labels are saved to
+`~/Library/Application Support/Runtime Radar/labels.json` and used on the next
+refresh.
+
 ## Status meanings
 
 - `local`: listening observed, not confirmed live HTTP.
