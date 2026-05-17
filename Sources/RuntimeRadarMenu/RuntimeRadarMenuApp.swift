@@ -9,7 +9,7 @@ struct RuntimeRadarMenuApp: App {
     var body: some Scene {
         MenuBarExtra {
             RuntimeRadarMenuView(model: model)
-                .frame(width: 310)
+                .frame(width: 310, height: 680)
                 .task {
                     await model.refresh()
                 }
@@ -166,7 +166,7 @@ struct RuntimeRadarMenuView: View {
                 }
             }
         }
-        .frame(maxHeight: 620)
+        .frame(maxHeight: .infinity)
     }
 }
 
@@ -235,6 +235,11 @@ struct ServiceRowView: View {
                         Button("Open") {
                             NSWorkspace.shared.open(target)
                         }
+                    }
+
+                    Button("Copy Address") {
+                        NSPasteboard.general.clearContents()
+                        NSPasteboard.general.setString("\(service.host):\(service.port)", forType: .string)
                     }
 
                     if let url = service.url {
@@ -310,6 +315,20 @@ struct ServiceRowView: View {
             TextField("Project", text: $projectText)
                 .textFieldStyle(.roundedBorder)
                 .controlSize(.small)
+
+            if let tmux = service.tmux {
+                HStack(spacing: 6) {
+                    Button("Use Session") {
+                        projectText = tmux.session
+                    }
+
+                    Button("Use Window") {
+                        nameText = tmux.window
+                    }
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.small)
+            }
 
             HStack {
                 Button("Save Label") {
