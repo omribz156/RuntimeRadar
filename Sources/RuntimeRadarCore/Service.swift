@@ -24,6 +24,31 @@ public enum ServiceConfidence: String, Codable, Equatable, Sendable {
     case labeled
 }
 
+public struct ServiceTmux: Codable, Equatable, Sendable {
+    public var session: String
+    public var window: String
+    public var pane: String
+    public var attached: Bool
+    public var currentPath: String?
+    public var currentCommand: String?
+
+    public init(
+        session: String,
+        window: String,
+        pane: String,
+        attached: Bool,
+        currentPath: String?,
+        currentCommand: String?
+    ) {
+        self.session = session
+        self.window = window
+        self.pane = pane
+        self.attached = attached
+        self.currentPath = currentPath
+        self.currentCommand = currentCommand
+    }
+}
+
 public struct Service: Codable, Equatable, Identifiable, Sendable {
     public var id: String
     public var project: String?
@@ -38,6 +63,7 @@ public struct Service: Codable, Equatable, Identifiable, Sendable {
     public var command: String?
     public var source: [ServiceSource]
     public var confidence: ServiceConfidence
+    public var tmux: ServiceTmux?
 
     public init(
         id: String,
@@ -52,7 +78,8 @@ public struct Service: Codable, Equatable, Identifiable, Sendable {
         processName: String?,
         command: String?,
         source: [ServiceSource],
-        confidence: ServiceConfidence
+        confidence: ServiceConfidence,
+        tmux: ServiceTmux? = nil
     ) {
         self.id = id
         self.project = project
@@ -67,6 +94,7 @@ public struct Service: Codable, Equatable, Identifiable, Sendable {
         self.command = command
         self.source = source
         self.confidence = confidence
+        self.tmux = tmux
     }
 }
 

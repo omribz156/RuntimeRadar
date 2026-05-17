@@ -28,7 +28,7 @@ final class RuntimeRadarMenuModel: ObservableObject {
 
     private let makeDetector: () -> RuntimeDetector
 
-    init(makeDetector: @escaping () -> RuntimeDetector = { RuntimeDetector(labels: .loadDefault()) }) {
+    init(makeDetector: @escaping () -> RuntimeDetector = { RuntimeDetector.live(labels: .loadDefault()) }) {
         self.makeDetector = makeDetector
     }
 
@@ -220,6 +220,12 @@ struct ServiceRowView: View {
         DisclosureGroup {
             VStack(alignment: .leading, spacing: 8) {
                 labelEditor
+                if let tmux = service.tmux {
+                    detailLine(
+                        "Tmux",
+                        "\(tmux.session)/\(tmux.window) \(tmux.pane) · \(tmux.attached ? "attached" : "detached")"
+                    )
+                }
                 detailLine("Process", service.processName ?? "Unknown")
                 detailLine("PID", service.pid.map(String.init) ?? "Unknown")
                 detailLine("Source", service.source.map(\.rawValue).joined(separator: ", "))
@@ -268,7 +274,7 @@ struct ServiceRowView: View {
 
                     Spacer(minLength: 8)
 
-                    Text(service.kind.rawValue)
+                    Text(rowMetadata)
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                 }
@@ -282,6 +288,13 @@ struct ServiceRowView: View {
 
     private var statusColor: Color {
         service.status == .live ? .green : .orange
+    }
+
+    private var rowMetadata: String {
+        if let tmux = service.tmux {
+            return "\(tmux.session) · \(tmux.attached ? "attached" : "detached")"
+        }
+        return service.kind.rawValue
     }
 
     private var labelEditor: some View {

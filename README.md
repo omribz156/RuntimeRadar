@@ -19,6 +19,8 @@ It reports local listening services and classifies them as either:
 - Probes likely HTTP endpoints to mark responders as `live`.
 - Keeps non-HTTP listeners as `local`.
 - De-duplicates exact duplicate listening observations before rendering output.
+- Enriches services with tmux session/window metadata when the port process
+  belongs to a tmux pane.
 
 ## Output
 
@@ -55,6 +57,9 @@ ignored by git.
 Expand a service row to edit its display name and project. Labels are saved to
 `~/Library/Application Support/Runtime Radar/labels.json` and used on the next
 refresh.
+
+When a service process belongs to tmux, the row shows the tmux session and
+whether the session is attached or detached.
 
 ## Status meanings
 

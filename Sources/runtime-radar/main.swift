@@ -23,7 +23,7 @@ struct RuntimeRadarCLI {
                 return
             }
 
-            let services = try await RuntimeDetector().detect()
+            let services = try await RuntimeDetector.live().detect()
             switch mode {
             case .help:
                 return

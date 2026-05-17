@@ -150,6 +150,41 @@ final class RuntimeDetectorTests: XCTestCase {
             XCTFail("Unexpected error: \(error)")
         }
     }
+
+    func testDetectorAddsTmuxMetadataForPortProcessDescendant() async throws {
+        let scanner = StubPortScanner(ports: [
+            ListeningPort(host: "localhost", port: 4173, pid: 300, processName: "node")
+        ])
+        let detector = RuntimeDetector(
+            scanner: scanner,
+            prober: HTTPProber(client: StubHTTPClient(result: .failure(URLError(.cannotConnectToHost)))),
+            labels: LabelStore(),
+            tmuxInspector: StubTmuxInspector(panes: [
+                TmuxPane(
+                    session: "codex-navi-front",
+                    window: "node",
+                    pane: "%2",
+                    panePID: 100,
+                    currentPath: "/Users/sirmacm/Projects/navi",
+                    currentCommand: "node",
+                    attached: false
+                )
+            ]),
+            processTreeScanner: StubProcessTreeScanner(tree: ProcessTree(parentByPID: [
+                300: 200,
+                200: 100
+            ]))
+        )
+
+        let services = try await detector.detect()
+
+        XCTAssertEqual(services.count, 1)
+        XCTAssertEqual(services[0].tmux?.session, "codex-navi-front")
+        XCTAssertEqual(services[0].tmux?.window, "node")
+        XCTAssertEqual(services[0].tmux?.pane, "%2")
+        XCTAssertEqual(services[0].tmux?.attached, false)
+        XCTAssertTrue(services[0].source.contains(.tmux))
+    }
 }
 
 private struct StubPortScanner: PortScanning {
@@ -168,5 +203,21 @@ private struct StubHTTPClient: HTTPClient {
         case .success(let code): return code
         case .failure(let error): throw error
         }
+    }
+}
+
+private struct StubTmuxInspector: TmuxInspecting {
+    let panes: [TmuxPane]
+
+    func scan() throws -> [TmuxPane] {
+        panes
+    }
+}
+
+private struct StubProcessTreeScanner: ProcessTreeScanning {
+    let tree: ProcessTree
+
+    func scan() throws -> ProcessTree {
+        tree
     }
 }
