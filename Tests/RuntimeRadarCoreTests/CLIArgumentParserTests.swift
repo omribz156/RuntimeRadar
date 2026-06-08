@@ -12,6 +12,11 @@ final class CLIArgumentParserTests: XCTestCase {
         XCTAssertEqual(mode, .json)
     }
 
+    func testParsesSnapshotFlag() throws {
+        let mode = try parseRuntimeRadarArguments(["--snapshot"])
+        XCTAssertEqual(mode, .snapshot)
+    }
+
     func testHelpFlagTakesPrecedenceOverExtras() throws {
         let mode = try parseRuntimeRadarArguments(["--json", "--help", "--json"])
         XCTAssertEqual(mode, .help)
@@ -31,7 +36,7 @@ final class CLIArgumentParserTests: XCTestCase {
     }
 
     func testMultipleRecognizedArgumentsIsError() {
-        XCTAssertThrowsError(try parseRuntimeRadarArguments(["--json", "--json"])) { error in
+        XCTAssertThrowsError(try parseRuntimeRadarArguments(["--json", "--snapshot"])) { error in
             XCTAssertTrue(error is RuntimeRadarArgumentError)
             let message = String(describing: error)
             XCTAssertTrue(message.contains("Too many arguments"))

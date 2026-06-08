@@ -6,7 +6,7 @@ final class TableRendererTests: XCTestCase {
         let services = [
             Service(
                 id: "localhost:4173",
-                project: "navi",
+                project: "demo-app",
                 name: "front-end",
                 host: "localhost",
                 port: 4173,
@@ -25,7 +25,7 @@ final class TableRendererTests: XCTestCase {
         let lines = table.split(separator: "\n")
 
         XCTAssertEqual(lines[0], "PROJECT\tNAME\tADDRESS\tSTATUS\tKIND")
-        XCTAssertEqual(lines[1], "navi\tfront-end\tlocalhost:4173\tlive\tweb")
+        XCTAssertEqual(lines[1], "demo-app\tfront-end\tlocalhost:4173\tlive\tweb")
     }
 
     func testRenderKeepsLongAndUnicodeValuesWithoutTruncation() {

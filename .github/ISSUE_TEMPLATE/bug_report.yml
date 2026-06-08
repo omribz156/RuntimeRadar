@@ -1,0 +1,50 @@
+name: Bug report
+description: Something in Runtime Radar is not working as expected.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: What happened?
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: What did you expect Runtime Radar to show or do?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include ports, tmux session names, and labels if relevant.
+      placeholder: |
+        1. Start ...
+        2. Open Runtime Radar ...
+        3. See ...
+    validations:
+      required: false
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: macOS version, Runtime Radar version, install method, tmux version.
+      placeholder: |
+        macOS:
+        Runtime Radar:
+        Install method:
+        tmux:
+    validations:
+      required: false
+  - type: textarea
+    id: logs
+    attributes:
+      label: Extra context
+      description: Screenshots, CLI output, or logs.
+      render: text
+    validations:
+      required: false

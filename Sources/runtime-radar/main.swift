@@ -6,8 +6,9 @@ private func printUsage() {
 runtime-radar
 
 Usage:
-  runtime-radar        Print detected services as a table
-  runtime-radar --json  Print detected services as JSON
+  runtime-radar            Print detected services as a table
+  runtime-radar --json      Print detected services as JSON
+  runtime-radar --snapshot  Print project-first runtime snapshot as JSON
 """)
 }
 
@@ -23,14 +24,19 @@ struct RuntimeRadarCLI {
                 return
             }
 
-            let services = try await RuntimeDetector.live().detect()
             switch mode {
             case .help:
                 return
             case .json:
+                let services = try await RuntimeDetector.live().detect()
                 let data = try JSONEncoder.runtimeRadar.encode(services)
                 print(String(decoding: data, as: UTF8.self))
+            case .snapshot:
+                let snapshot = try await RuntimeDetector.live().detectSnapshot()
+                let data = try JSONEncoder.runtimeRadar.encode(snapshot)
+                print(String(decoding: data, as: UTF8.self))
             case .table:
+                let services = try await RuntimeDetector.live().detect()
                 print(TableRenderer.render(services))
             }
         } catch RuntimeRadarArgumentError.usage(let message) {
@@ -49,8 +55,9 @@ private func printUsage(to stream: UnsafeMutablePointer<FILE>) {
 runtime-radar
 
 Usage:
-  runtime-radar        Print detected services as a table
-  runtime-radar --json  Print detected services as JSON
+  runtime-radar            Print detected services as a table
+  runtime-radar --json      Print detected services as JSON
+  runtime-radar --snapshot  Print project-first runtime snapshot as JSON
 """, stream)
     fputs("\n", stream)
 }

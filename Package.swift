@@ -2,7 +2,7 @@
 import PackageDescription
 
 let package = Package(
-    name: "PBJ",
+    name: "RuntimeRadar",
     platforms: [.macOS(.v13)],
     products: [
         .library(name: "RuntimeRadarCore", targets: ["RuntimeRadarCore"]),

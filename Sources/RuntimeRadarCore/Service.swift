@@ -9,6 +9,7 @@ public enum ServiceKind: String, Codable, Equatable, Sendable {
 public enum ServiceStatus: String, Codable, Equatable, Sendable {
     case local
     case live
+    case offline
 }
 
 public enum ServiceSource: String, Codable, Equatable, Sendable {
@@ -16,12 +17,19 @@ public enum ServiceSource: String, Codable, Equatable, Sendable {
     case process
     case httpProbe = "http-probe"
     case labelStore = "label-store"
+    case projectScan = "project-scan"
     case tmux
 }
 
 public enum ServiceConfidence: String, Codable, Equatable, Sendable {
     case inferred
     case labeled
+}
+
+public enum ServiceVisibility: String, Codable, Equatable, Sendable {
+    case project
+    case tool
+    case system
 }
 
 public struct ServiceTmux: Codable, Equatable, Sendable {
@@ -52,6 +60,8 @@ public struct ServiceTmux: Codable, Equatable, Sendable {
 public struct Service: Codable, Equatable, Identifiable, Sendable {
     public var id: String
     public var project: String?
+    public var projectRoot: String?
+    public var subsystem: String?
     public var name: String
     public var host: String
     public var port: Int
@@ -64,10 +74,13 @@ public struct Service: Codable, Equatable, Identifiable, Sendable {
     public var source: [ServiceSource]
     public var confidence: ServiceConfidence
     public var tmux: ServiceTmux?
+    public var visibility: ServiceVisibility
 
     public init(
         id: String,
         project: String?,
+        projectRoot: String? = nil,
+        subsystem: String? = nil,
         name: String,
         host: String,
         port: Int,
@@ -79,10 +92,13 @@ public struct Service: Codable, Equatable, Identifiable, Sendable {
         command: String?,
         source: [ServiceSource],
         confidence: ServiceConfidence,
-        tmux: ServiceTmux? = nil
+        tmux: ServiceTmux? = nil,
+        visibility: ServiceVisibility = .tool
     ) {
         self.id = id
         self.project = project
+        self.projectRoot = projectRoot
+        self.subsystem = subsystem
         self.name = name
         self.host = host
         self.port = port
@@ -95,6 +111,7 @@ public struct Service: Codable, Equatable, Identifiable, Sendable {
         self.source = source
         self.confidence = confidence
         self.tmux = tmux
+        self.visibility = visibility
     }
 }
 

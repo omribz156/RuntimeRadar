@@ -12,6 +12,18 @@ public struct ServiceLabel: Codable, Equatable, Sendable {
     }
 }
 
+public struct ServiceLabelEntry: Equatable, Sendable {
+    public var host: String
+    public var port: Int
+    public var label: ServiceLabel
+
+    public init(host: String, port: Int, label: ServiceLabel) {
+        self.host = host
+        self.port = port
+        self.label = label
+    }
+}
+
 public struct LabelStore: Sendable {
     public let labels: [String: ServiceLabel]
     private static let fallbackHosts: Set<String> = [
@@ -54,9 +66,35 @@ public struct LabelStore: Sendable {
         ?? (Self.fallbackHosts.contains(host) ? labels["localhost:\(port)"] : nil)
     }
 
+    public var entries: [ServiceLabelEntry] {
+        labels.compactMap { key, label in
+            guard let separator = key.lastIndex(of: ":"),
+                  let port = Int(key[key.index(after: separator)...]) else {
+                return nil
+            }
+
+            return ServiceLabelEntry(
+                host: String(key[..<separator]),
+                port: port,
+                label: label
+            )
+        }
+        .sorted { lhs, rhs in
+            if lhs.port != rhs.port { return lhs.port < rhs.port }
+            return lhs.host.localizedCaseInsensitiveCompare(rhs.host) == .orderedAscending
+        }
+    }
+
     public func setting(_ label: ServiceLabel, for host: String, port: Int) -> LabelStore {
         var next = labels
-        next["\(Self.storageHost(for: host)):\(port)"] = label
+        next[Self.storageKey(for: host, port: port)] = label
+        return LabelStore(labels: next)
+    }
+
+    public func removingLabel(for host: String, port: Int) -> LabelStore {
+        var next = labels
+        next.removeValue(forKey: Self.storageKey(for: host, port: port))
+        next.removeValue(forKey: "\(host):\(port)")
         return LabelStore(labels: next)
     }
 
@@ -77,6 +115,10 @@ public struct LabelStore: Sendable {
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
         let data = try encoder.encode(labels)
         try data.write(to: url, options: [.atomic])
+    }
+
+    public static func storageKey(for host: String, port: Int) -> String {
+        "\(storageHost(for: host)):\(port)"
     }
 
     private static func storageHost(for host: String) -> String {

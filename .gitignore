@@ -1,3 +1,9 @@
+.codex/
 .superpowers/
 .build/
 dist/
+DerivedData/
+.DS_Store
+*.xcuserstate
+*.xcuserdata/
+*.xcodeproj/project.xcworkspace/xcuserdata/

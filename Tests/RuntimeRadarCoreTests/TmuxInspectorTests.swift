@@ -3,16 +3,16 @@ import XCTest
 
 final class TmuxInspectorTests: XCTestCase {
     func testParseTmuxListPanesOutput() {
-        let output = "codex-navi-front\tPython\t%2\t67127\t/Users/sirmacm/Projects/navi\tPython\t1\n"
+        let output = "codex-demo-app-front\tPython\t%2\t67127\t/Users/dev/Projects/demo-app\tPython\t1\n"
 
         let panes = TmuxInspector.parseListPanes(output)
 
         XCTAssertEqual(panes.count, 1)
-        XCTAssertEqual(panes[0].session, "codex-navi-front")
+        XCTAssertEqual(panes[0].session, "codex-demo-app-front")
         XCTAssertEqual(panes[0].window, "Python")
         XCTAssertEqual(panes[0].pane, "%2")
         XCTAssertEqual(panes[0].panePID, 67127)
-        XCTAssertEqual(panes[0].currentPath, "/Users/sirmacm/Projects/navi")
+        XCTAssertEqual(panes[0].currentPath, "/Users/dev/Projects/demo-app")
         XCTAssertEqual(panes[0].currentCommand, "Python")
         XCTAssertTrue(panes[0].attached)
     }
